@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="ru" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0e27">
+  <meta name="description" content="ArTurmag - Экспресс анализ эффективности инвестиционных проектов">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ArTurmag">
+  <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%2300ff88' width='180' height='180'/><text x='50%' y='50%' font-size='100' font-weight='bold' fill='%231a1a2e' dominant-baseline='middle' text-anchor='middle' font-family='Arial'>A</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%2300ff88' width='180' height='180' rx='40'/><text x='50%' y='50%' font-size='100' font-weight='bold' fill='%231a1a2e' dominant-baseline='middle' text-anchor='middle' font-family='Arial'>A</text></svg>">
+  <title>ArTurmag</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&amp;family=Space+Grotesk:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'Space Grotesk', 'Montserrat', sans-serif;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0a0e27 0%, #0f1a3a 50%, #1a0a2e 100%);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+
+    #app-wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: fixed;
+    }
+
+    .luminescent-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #00ff88, #00d9ff, #00ff88);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 20px rgba(0, 255, 136, 0.6)) drop-shadow(0 0 40px rgba(0, 217, 255, 0.3));
+      animation: luminescence 2.5s ease-in-out infinite;
+      text-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+    }
+
+    @keyframes luminescence {
+      0% {
+        filter: drop-shadow(0 0 20px rgba(0, 255, 136, 0.4)) drop-shadow(0 0 40px rgba(0, 217, 255, 0.2));
+      }
+      50% {
+        filter: drop-shadow(0 0 40px rgba(0, 255, 136, 0.8)) drop-shadow(0 0 80px rgba(0, 217, 255, 0.5));
+      }
+      100% {
+        filter: drop-shadow(0 0 20px rgba(0, 255, 136, 0.4)) drop-shadow(0 0 40px rgba(0, 217, 255, 0.2));
+      }
+    }
+
+    .glow-card {
+      background: linear-gradient(145deg, rgba(0, 217, 255, 0.05), rgba(0, 255, 136, 0.02));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      box-shadow: 0 8px 32px rgba(0, 255, 136, 0.1), inset 0 1px 2px rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .glow-card:active {
+      transform: scale(0.98);
+      box-shadow: 0 4px 16px rgba(0, 255, 136, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.15);
+    }
+
+    .input-field {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(0, 255, 136, 0.2);
+      color: white;
+      transition: all 0.3s ease;
+    }
+
+    .input-field:focus {
+      background: rgba(0, 255, 136, 0.08);
+      border-color: #00ff88;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.3), inset 0 0 10px rgba(0, 255, 136, 0.1);
+      outline: none;
+    }
+
+    .input-field::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .metric-positive { color: #00ff88; text-shadow: 0 0 10px rgba(0, 255, 136, 0.5); }
+    .metric-negative { color: #ff6b6b; text-shadow: 0 0 10px rgba(255, 107, 107, 0.5); }
+    .metric-neutral { color: #00d9ff; text-shadow: 0 0 10px rgba(0, 217, 255, 0.5); }
+
+    .scrollable-content {
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 255, 136, 0.4) rgba(255, 255, 255, 0.05);
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .scrollable-content::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .scrollable-content::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .scrollable-content::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 136, 0.4);
+      border-radius: 2px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00ff88 0%, #00d9ff 100%);
+      color: #0a0e27;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      box-shadow: 0 8px 24px rgba(0, 255, 136, 0.4);
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.95);
+      box-shadow: 0 4px 12px rgba(0, 255, 136, 0.6);
+    }
+
+    .verdict-success {
+      background: linear-gradient(145deg, rgba(0, 255, 136, 0.15), rgba(0, 217, 255, 0.08));
+      border: 1px solid rgba(0, 255, 136, 0.4);
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+    }
+
+    .verdict-warning {
+      background: linear-gradient(145deg, rgba(255, 107, 107, 0.15), rgba(255, 191, 107, 0.08));
+      border: 1px solid rgba(255, 107, 107, 0.4);
+      box-shadow: 0 0 20px rgba(255, 107, 107, 0.2);
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 480px) {
+      .luminescent-title {
+        font-size: 2rem;
+      }
+      
+      body {
+        font-size: 14px;
+      }
+    }
+
+    /* PWA specific */
+    @media (display-mode: standalone) {
+      body {
+        padding-top: max(0px, env(safe-area-inset-top));
+        padding-bottom: max(0px, env(safe-area-inset-bottom));
+        padding-left: max(0px, env(safe-area-inset-left));
+        padding-right: max(0px, env(safe-area-inset-right));
+      }
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div id="app-wrapper" class="scrollable-content"><!-- Header -->
+   <div class="sticky top-0 z-50 pt-4 pb-3 px-4 text-center" style="background: linear-gradient(180deg, rgba(10, 14, 39, 0.95) 0%, rgba(10, 14, 39, 0.7) 100%); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0, 255, 136, 0.1);">
+    <h1 class="luminescent-title">ArTurmag</h1>
+    <p class="text-xs text-transparent bg-gradient-to-r from-cyan-400 to-emerald-400 bg-clip-text mt-1" style="font-size: 0.75rem; letter-spacing: 0.1em;">ИНВЕСТИЦИОННЫЙ АНАЛИЗАТОР</p>
+   </div><!-- Content -->
+   <div class="px-4 pb-6 pt-4 space-y-4 flex-1"><!-- Main Investment Section -->
+    <section class="glow-card rounded-2xl p-4">
+     <h2 class="section-title text-emerald-400 flex items-center gap-2"><span class="text-xl">💰</span> Параметры</h2>
+     <div class="space-y-3">
+      <div><label class="text-xs text-gray-300 block mb-1">Сумма инвестиций (<span class="currency">тенге</span>)</label> <input type="number" id="investment" class="input-field w-full px-3 py-2 rounded-lg text-sm" placeholder="100 000 000" value="100000000">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+       <div><label class="text-xs text-gray-300 block mb-1">Срок (лет)</label> <input type="number" id="project-years" class="input-field w-full px-3 py-2 rounded-lg text-sm" value="5" min="1" max="30">
+       </div>
+       <div><label class="text-xs text-gray-300 block mb-1">Дисконт (%)</label> <input type="number" id="discount-rate" class="input-field w-full px-3 py-2 rounded-lg text-sm" value="12" step="0.1">
+       </div>
+      </div>
+      <div><label class="text-xs text-gray-300 block mb-1">Выручка/год (<span class="currency">тенге</span>)</label> <input type="number" id="annual-revenue" class="input-field w-full px-3 py-2 rounded-lg text-sm" placeholder="150 000 000" value="150000000">
+      </div>
+     </div>
+    </section><!-- Cost Structure -->
+    <section class="glow-card rounded-2xl p-4">
+     <h2 class="section-title text-cyan-400 flex items-center gap-2"><span class="text-xl">📊</span> Расходы</h2>
+     <div class="grid grid-cols-2 gap-2 text-sm">
+      <div><label class="text-xs text-gray-400 block mb-0.5">Материалы</label> <input type="number" id="materials" class="input-field w-full px-2 py-1.5 rounded text-xs" value="30000000">
+      </div>
+      <div><label class="text-xs text-gray-400 block mb-0.5">Произв. расходы</label> <input type="number" id="direct-costs" class="input-field w-full px-2 py-1.5 rounded text-xs" value="15000000">
+      </div>
+      <div><label class="text-xs text-gray-400 block mb-0.5">Зарплата</label> <input type="number" id="salaries" class="input-field w-full px-2 py-1.5 rounded text-xs" value="20000000">
+      </div>
+      <div><label class="text-xs text-gray-400 block mb-0.5">Админ. расходы</label> <input type="number" id="admin-costs" class="input-field w-full px-2 py-1.5 rounded text-xs" value="8000000">
+      </div>
+      <div><label class="text-xs text-gray-400 block mb-0.5">Налоги</label> <input type="number" id="fixed-taxes" class="input-field w-full px-2 py-1.5 rounded text-xs" value="3000000">
+      </div>
+      <div><label class="text-xs text-gray-400 block mb-0.5">Проценты</label> <input type="number" id="interest" class="input-field w-full px-2 py-1.5 rounded text-xs" value="5000000">
+      </div>
+      <div class="col-span-2"><label class="text-xs text-gray-400 block mb-0.5">Амортизация</label> <input type="number" id="depreciation" class="input-field w-full px-2 py-1.5 rounded text-xs" value="10000000">
+      </div>
+     </div>
+    </section><!-- Tax Rates -->
+    <section class="glow-card rounded-2xl p-4">
+     <h2 class="section-title text-amber-400 flex items-center gap-2"><span class="text-xl">📋</span> Налоги</h2>
+     <div class="grid grid-cols-2 gap-2">
+      <div><label class="text-xs text-gray-400 block mb-1">НДС (%)</label> <input type="number" id="vat-rate" class="input-field w-full px-3 py-2 rounded-lg text-sm" value="12" step="0.1">
+      </div>
+      <div><label class="text-xs text-gray-400 block mb-1">КПН (%)</label> <input type="number" id="cit-rate" class="input-field w-full px-3 py-2 rounded-lg text-sm" value="20" step="0.1">
+      </div>
+     </div>
+    </section><!-- Calculate Button --> <button id="calculate-btn" class="btn-primary w-full py-3 rounded-xl font-semibold transition-all text-sm"> 🚀 РАССЧИТАТЬ </button> <!-- Financial Results -->
+    <section class="glow-card rounded-2xl p-4">
+     <h2 class="section-title text-cyan-400">📈 Результаты</h2>
+     <div class="space-y-2 text-sm">
+      <div class="flex justify-between py-1.5 border-b border-white/10"><span class="text-gray-300">Выручка</span> <span id="result-revenue" class="metric-neutral font-semibold">—</span>
+      </div>
+      <div class="flex justify-between py-1.5 border-b border-white/10"><span class="text-gray-300">Себестоимость</span> <span id="result-costs" class="metric-negative font-semibold">—</span>
+      </div>
+      <div class="flex justify-between py-1.5 border-b border-white/10"><span class="text-gray-300">НДС</span> <span id="result-vat" class="metric-negative font-semibold">—</span>
+      </div>
+      <div class="flex justify-between py-1.5 border-b border-white/10"><span class="text-gray-300">Прибыль (до налога)</span> <span id="result-profit-before" class="font-semibold">—</span>
+      </div>
+      <div class="flex justify-between py-1.5 border-b border-white/10"><span class="text-gray-300">КПН</span> <span id="result-cit" class="metric-negative font-semibold">—</span>
+      </div>
+      <div class="flex justify-between py-2 px-2 bg-white/5 rounded-lg"><span class="text-white font-semibold">Чистая прибыль</span> <span id="result-net-profit" class="font-bold">—</span>
+      </div>
+     </div>
+    </section><!-- Cash Flow -->
+    <section class="glow-card rounded-2xl p-4">
+     <h2 class="section-title text-emerald-400">💵 Денежные потоки</h2>
+     <div class="space-y-2 text-sm">
+      <div class="flex justify-between py-1.5 border-b border-white/10"><span class="text-gray-300">Cash Flow (годовой)</span> <span id="result-cashflow" class="font-semibold">—</span>
+      </div>
+      <div class="flex justify-between py-2 px-2 bg-white/5 rounded-lg"><span class="text-white font-semibold">Всего за период</span> <span id="result-total-cashflow" class="font-bold">—</span>
+      </div>
+     </div>
+    </section><!-- Investment Metrics -->
+    <section class="glow-card rounded-2xl p-4">
+     <h2 class="section-title text-cyan-300">🎯 Показатели</h2>
+     <div class="grid grid-cols-2 gap-2 text-center text-xs">
+      <div class="p-2 bg-white/5 rounded-lg">
+       <div class="text-gray-400">
+        NPV
+       </div>
+       <div id="result-npv" class="text-sm font-bold mt-0.5">
+        —
+       </div>
+      </div>
+      <div class="p-2 bg-white/5 rounded-lg">
+       <div class="text-gray-400">
+        IRR
+       </div>
+       <div id="result-irr" class="text-sm font-bold mt-0.5">
+        —
+       </div>
+      </div>
+      <div class="p-2 bg-white/5 rounded-lg">
+       <div class="text-gray-400">
+        PI
+       </div>
+       <div id="result-pi" class="text-sm font-bold mt-0.5">
+        —
+       </div>
+      </div>
+      <div class="p-2 bg-white/5 rounded-lg">
+       <div class="text-gray-400">
+        PP
+       </div>
+       <div id="result-pp" class="text-sm font-bold mt-0.5">
+        —
+       </div>
+      </div>
+      <div class="col-span-2 p-2 bg-white/5 rounded-lg">
+       <div class="text-gray-400">
+        DPP
+       </div>
+       <div id="result-dpp" class="text-sm font-bold mt-0.5">
+        —
+       </div>
+      </div>
+     </div>
+    </section><!-- Verdict -->
+    <section id="verdict-section" class="rounded-2xl p-4 hidden" style="background: linear-gradient(145deg, rgba(0, 255, 136, 0.15), rgba(0, 217, 255, 0.08)); border: 1px solid rgba(0, 255, 136, 0.4);">
+     <h2 class="section-title mb-2 text-emerald-400">📋 Заключение</h2>
+     <div id="verdict-text" class="text-xs leading-relaxed text-gray-100"></div>
+    </section>
+    <div class="h-4"></div>
+   </div>
+  </div><!-- PWA Manifest -->
+  <link rel="manifest" href="data:application/manifest+json,{
+    &quot;name&quot;: &quot;ArTurmag - Анализ Инвестиций&quot;,
+    &quot;short_name&quot;: &quot;ArTurmag&quot;,
+    &quot;description&quot;: &quot;Экспресс анализ эффективности инвестиционных проектов&quot;,
+    &quot;start_url&quot;: &quot;/&quot;,
+    &quot;display&quot;: &quot;standalone&quot;,
+    &quot;background_color&quot;: &quot;#0a0e27&quot;,
+    &quot;theme_color&quot;: &quot;#00ff88&quot;,
+    &quot;scope&quot;: &quot;/&quot;,
+    &quot;icons&quot;: [
+      {
+        &quot;src&quot;: &quot;data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><defs><radialGradient id='g'><stop offset='0%' stop-color='%2300ff88'/><stop offset='100%' stop-color='%2300d9ff'/></radialGradient></defs><rect fill='url(%23g)' width='192' height='192' rx='45'/><text x='50%' y='50%' font-size='120' font-weight='900' fill='%231a1a2e' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif'>A</text></svg>&quot;,
+        &quot;sizes&quot;: &quot;192x192&quot;,
+        &quot;type&quot;: &quot;image/svg+xml&quot;,
+        &quot;purpose&quot;: &quot;any&quot;
+      },
+      {
+        &quot;src&quot;: &quot;data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><defs><radialGradient id='g'><stop offset='0%' stop-color='%2300ff88'/><stop offset='100%' stop-color='%2300d9ff'/></radialGradient></defs><rect fill='url(%23g)' width='512' height='512' rx='120'/><text x='50%' y='50%' font-size='320' font-weight='900' fill='%231a1a2e' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif'>A</text></svg>&quot;,
+        &quot;sizes&quot;: &quot;512x512&quot;,
+        &quot;type&quot;: &quot;image/svg+xml&quot;,
+        &quot;purpose&quot;: &quot;maskable&quot;
+      }
+    ]
+  }">
+  <script>
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        const CACHE_NAME = 'arturmag-v1';
+        const urlsToCache = ['/'];
+
+        self.addEventListener('install', event => {
+          event.waitUntil(caches.open(CACHE_NAME));
+          self.skipWaiting();
+        });
+
+        self.addEventListener('activate', event => {
+          event.waitUntil(clients.claim());
+        });
+
+        self.addEventListener('fetch', event => {
+          event.respondWith(
+            caches.match(event.request).then(response => {
+              return response || fetch(event.request).then(response => {
+                return caches.open(CACHE_NAME).then(cache => {
+                  cache.put(event.request, response.clone());
+                  return response;
+                });
+              }).catch(() => caches.match(event.request));
+            })
+          );
+        });
+      `;
+
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(blob);
+      
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    const defaultConfig = {
+      currency_label: 'тенге'
+    };
+
+    let config = { ...defaultConfig };
+
+    function formatNumber(num) {
+      if (num === null || num === undefined || isNaN(num)) return '—';
+      return Math.round(num).toLocaleString('ru-RU');
+    }
+
+    function formatCurrency(num) {
+      const currency = config.currency_label || defaultConfig.currency_label;
+      return `${formatNumber(num)} ${currency}`;
+    }
+
+    function getVal(id) {
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function calculateIRR(cashFlows, guess = 0.1) {
+      const maxIterations = 1000;
+      const tolerance = 0.00001;
+      let rate = guess;
+
+      for (let i = 0; i < maxIterations; i++) {
+        let npv = 0;
+        let derivativeNPV = 0;
+
+        for (let j = 0; j < cashFlows.length; j++) {
+          npv += cashFlows[j] / Math.pow(1 + rate, j);
+          if (j > 0) {
+            derivativeNPV -= j * cashFlows[j] / Math.pow(1 + rate, j + 1);
+          }
+        }
+
+        if (Math.abs(derivativeNPV) < tolerance) break;
+
+        const newRate = rate - npv / derivativeNPV;
+        if (Math.abs(newRate - rate) < tolerance) return newRate;
+        rate = newRate;
+      }
+
+      return rate;
+    }
+
+    function calculate() {
+      const investment = getVal('investment');
+      const projectYears = getVal('project-years');
+      const discountRate = getVal('discount-rate') / 100;
+      const annualRevenue = getVal('annual-revenue');
+
+      const materials = getVal('materials');
+      const directCosts = getVal('direct-costs');
+      const salaries = getVal('salaries');
+      const adminCosts = getVal('admin-costs');
+      const fixedTaxes = getVal('fixed-taxes');
+      const interest = getVal('interest');
+      const depreciation = getVal('depreciation');
+
+      const vatRate = getVal('vat-rate') / 100;
+      const citRate = getVal('cit-rate') / 100;
+
+      const totalCosts = materials + directCosts + salaries + adminCosts + fixedTaxes + interest + depreciation;
+      const vat = annualRevenue * vatRate / (1 + vatRate);
+      const revenueWithoutVAT = annualRevenue - vat;
+      const profitBeforeTax = revenueWithoutVAT - totalCosts;
+      const cit = profitBeforeTax > 0 ? profitBeforeTax * citRate : 0;
+      const netProfit = profitBeforeTax - cit;
+      const annualCashFlow = netProfit + depreciation;
+      const totalCashFlow = annualCashFlow * projectYears;
+
+      let npv = -investment;
+      for (let t = 1; t <= projectYears; t++) {
+        npv += annualCashFlow / Math.pow(1 + discountRate, t);
+      }
+
+      const cashFlows = [-investment];
+      for (let t = 1; t <= projectYears; t++) {
+        cashFlows.push(annualCashFlow);
+      }
+      const irr = calculateIRR(cashFlows);
+
+      const pvOfCashFlows = npv + investment;
+      const pi = pvOfCashFlows / investment;
+      const simplePayback = annualCashFlow > 0 ? investment / annualCashFlow : Infinity;
+
+      let discountedPayback = Infinity;
+      let cumulativeDiscountedCF = -investment;
+      for (let t = 1; t <= projectYears * 2; t++) {
+        const discountedCF = annualCashFlow / Math.pow(1 + discountRate, t);
+        const prevCumulative = cumulativeDiscountedCF;
+        cumulativeDiscountedCF += discountedCF;
+        if (cumulativeDiscountedCF >= 0 && prevCumulative < 0) {
+          discountedPayback = t - 1 + Math.abs(prevCumulative) / discountedCF;
+          break;
+        }
+      }
+
+      document.getElementById('result-revenue').textContent = formatCurrency(annualRevenue);
+      document.getElementById('result-costs').textContent = formatCurrency(totalCosts);
+      document.getElementById('result-vat').textContent = formatCurrency(vat);
+      
+      const profitBeforeEl = document.getElementById('result-profit-before');
+      profitBeforeEl.textContent = formatCurrency(profitBeforeTax);
+      profitBeforeEl.className = `font-semibold ${profitBeforeTax >= 0 ? 'metric-positive' : 'metric-negative'}`;
+      
+      document.getElementById('result-cit').textContent = formatCurrency(cit);
+      
+      const netProfitEl = document.getElementById('result-net-profit');
+      netProfitEl.textContent = formatCurrency(netProfit);
+      netProfitEl.className = `font-bold ${netProfit >= 0 ? 'metric-positive' : 'metric-negative'}`;
+
+      const cashflowEl = document.getElementById('result-cashflow');
+      cashflowEl.textContent = formatCurrency(annualCashFlow);
+      cashflowEl.className = `font-semibold ${annualCashFlow >= 0 ? 'metric-positive' : 'metric-negative'}`;
+
+      const totalCashflowEl = document.getElementById('result-total-cashflow');
+      totalCashflowEl.textContent = formatCurrency(totalCashFlow);
+      totalCashflowEl.className = `font-semibold ${totalCashFlow >= 0 ? 'metric-positive' : 'metric-negative'}`;
+
+      const npvEl = document.getElementById('result-npv');
+      npvEl.textContent = formatCurrency(npv);
+      npvEl.className = `font-bold ${npv >= 0 ? 'metric-positive' : 'metric-negative'}`;
+
+      const irrEl = document.getElementById('result-irr');
+      const irrValue = isFinite(irr) ? (irr * 100).toFixed(2) + '%' : 'N/A';
+      irrEl.textContent = irrValue;
+      irrEl.className = `font-bold ${irr > discountRate ? 'metric-positive' : 'metric-negative'}`;
+
+      const piEl = document.getElementById('result-pi');
+      piEl.textContent = isFinite(pi) ? pi.toFixed(2) : 'N/A';
+      piEl.className = `font-bold ${pi >= 1 ? 'metric-positive' : 'metric-negative'}`;
+
+      const ppEl = document.getElementById('result-pp');
+      ppEl.textContent = isFinite(simplePayback) ? simplePayback.toFixed(2) + ' л' : 'N/A';
+      ppEl.className = `font-bold ${simplePayback <= projectYears ? 'metric-positive' : 'metric-negative'}`;
+
+      const dppEl = document.getElementById('result-dpp');
+      dppEl.textContent = isFinite(discountedPayback) ? discountedPayback.toFixed(2) + ' л' : 'N/A';
+      dppEl.className = `font-bold ${discountedPayback <= projectYears ? 'metric-positive' : 'metric-negative'}`;
+
+      generateVerdict(npv, irr, discountRate, pi, simplePayback, discountedPayback, projectYears);
+    }
+
+    function generateVerdict(npv, irr, discountRate, pi, pp, dpp, years) {
+      const section = document.getElementById('verdict-section');
+      const text = document.getElementById('verdict-text');
+      section.classList.remove('hidden');
+
+      let verdict = [];
+      let isEffective = true;
+
+      if (npv > 0) {
+        verdict.push(`✅ NPV положительный`);
+      } else {
+        verdict.push(`❌ NPV отрицательный`);
+        isEffective = false;
+      }
+
+      if (isFinite(irr) && irr > discountRate) {
+        verdict.push(`✅ IRR (${(irr * 100).toFixed(1)}%) приемлема`);
+      } else {
+        verdict.push(`⚠️ IRR ниже требуемой`);
+        isEffective = false;
+      }
+
+      if (pi >= 1) {
+        verdict.push(`✅ PI ≥ 1: ${pi.toFixed(2)}`);
+      } else {
+        verdict.push(`❌ PI < 1`);
+        isEffective = false;
+      }
+
+      const finalVerdict = isEffective 
+        ? `<div class="mt-2 p-2 rounded text-emerald-400 font-semibold">🎯 ПРОЕКТ ЭФФЕКТИВЕН</div>`
+        : `<div class="mt-2 p-2 rounded text-red-400 font-semibold">⚠️ ТРЕБУЕТ ДОРАБОТКИ</div>`;
+
+      text.innerHTML = verdict.join(' • ') + finalVerdict;
+    }
+
+    document.getElementById('calculate-btn').addEventListener('click', calculate);
+    
+    document.querySelectorAll('input[type="number"]').forEach(input => {
+      input.addEventListener('change', calculate);
+      input.addEventListener('input', () => {
+        clearTimeout(input.calcTimeout);
+        input.calcTimeout = setTimeout(calculate, 500);
+      });
+    });
+
+    async function onConfigChange(newConfig) {
+      config = { ...defaultConfig, ...newConfig };
+      document.querySelectorAll('.currency').forEach(el => {
+        el.textContent = config.currency_label || defaultConfig.currency_label;
+      });
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ['currency_label', config.currency_label || defaultConfig.currency_label]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    calculate();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9cd57881514ef650',t:'MTc3MDk5NzcxNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
